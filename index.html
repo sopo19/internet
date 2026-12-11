@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>კომუნიკაციის დროის მანქანა — მტრედიდან ინტერნეტამდე</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-era="home">
+  <!-- Confetti Canvas -->
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Time Machine Warp Overlay -->
+  <div id="warp-overlay" class="warp-overlay hidden" aria-hidden="true">
+    <div class="warp-portal">
+      <div class="warp-ring ring-1"></div>
+      <div class="warp-ring ring-2"></div>
+      <div class="warp-ring ring-3"></div>
+      <div class="warp-core">⏳</div>
+      <p id="warp-label" class="warp-label">დროის მანქანა ირთვება...</p>
+    </div>
+  </div>
+
+  <!-- Persistent Top HUD -->
+  <header id="top-hud" class="top-hud hidden">
+    <div class="hud-left">
+      <button id="btn-home" class="hud-btn icon-text-btn" title="მთავარი ეკრანი" aria-label="მთავარი ეკრანი">
+        <span>🏠</span>
+        <span class="hide-sm">მთავარი</span>
+      </button>
+      <button id="btn-map" class="hud-btn map-btn" title="დროის რუკა" aria-label="დროის რუკა">
+        <span>🗺️</span>
+        <span>დროის რუკა</span>
+      </button>
+    </div>
+
+    <div class="hud-center">
+      <div class="progress-wrap">
+        <div class="progress-meta">
+          <span id="hud-stage-label">ეტაპი 1 / 7</span>
+          <span id="hud-progress-pct">0%</span>
+        </div>
+        <div class="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div id="hud-progress-fill" class="progress-fill"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hud-right">
+      <div class="score-pill" title="დაგროვებული ქულები">
+        <span>🏆</span>
+        <span id="hud-score">0</span>
+      </div>
+      <div class="stars-pill" title="ვარსკვლავები">
+        <span>⭐</span>
+        <span id="hud-stars">0</span>
+      </div>
+      <button id="btn-music" class="hud-btn toggle-btn" title="ფონური მუსიკა" aria-pressed="true">
+        <span id="music-icon">🎵</span>
+      </button>
+      <button id="btn-sfx" class="hud-btn toggle-btn" title="ხმოვანი ეფექტები" aria-pressed="true">
+        <span id="sfx-icon">🔊</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Mascot Feedback Toast -->
+  <div id="mascot-toast" class="mascot-toast hidden" role="status" aria-live="polite">
+    <div class="mascot-avatar">🤖</div>
+    <div class="mascot-bubble">
+      <strong id="mascot-title">დროის მეგზური</strong>
+      <p id="mascot-message">ყოჩაღ!</p>
+    </div>
+  </div>
+
+  <!-- Main App Container -->
+  <main id="app-main" class="app-main">
+    <!-- Home Screen -->
+    <section id="screen-home" class="screen screen-home active">
+      <div class="home-topbar">
+        <div class="home-badge">✨ საგანმანათლებლო თავგადასავალი</div>
+        <div class="home-audio-controls">
+          <button id="home-btn-music" class="hud-btn toggle-btn" title="ფონური მუსიკა">
+            <span>🎵</span> <span class="hide-xs">მუსიკა</span>
+          </button>
+          <button id="home-btn-sfx" class="hud-btn toggle-btn" title="ხმოვანი ეფექტები">
+            <span>🔊</span> <span class="hide-xs">ხმები</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="hero-card">
+        <div class="hero-text">
+          <h1 class="hero-title">კომუნიკაციის დროის მანქანა</h1>
+          <p class="hero-subtitle">მოგზაურობა მტრედიდან ინტერნეტამდე</p>
+          <p class="hero-lead">
+            გაიგე, როგორ უკავშირდებოდნენ ადამიანები ერთმანეთს ინტერნეტის გამოგონებამდე და თავად მონაწილეობა მიიღე დიდ აღმოჩენებში!
+          </p>
+
+          <div class="explorer-name-box">
+            <label for="student-name-input">შენი სახელი (სერტიფიკატისთვის):</label>
+            <input
+              id="student-name-input"
+              type="text"
+              maxlength="40"
+              placeholder="მაგ: ნიკო ან ანა..."
+              autocomplete="name"
+            />
+          </div>
+
+          <div class="hero-actions">
+            <button id="btn-start-journey" class="btn-primary btn-xl pulse-glow">
+              🚀 დავიწყოთ მოგზაურობა
+            </button>
+            <button id="btn-continue-journey" class="btn-secondary btn-lg hidden">
+              ⏩ გავაგრძელოთ მოგზაურობა
+            </button>
+          </div>
+        </div>
+
+        <div class="hero-visual" id="hero-illustration-wrap">
+          <!-- Populated by illustrations.js -->
+        </div>
+      </div>
+
+      <div class="core-message-banner">
+        <span class="banner-icon">💡</span>
+        <p>
+          <strong>„ადამიანებს ყოველთვის სურდათ ერთმანეთთან დაკავშირება. ყოველი ახალი გამოგონება კი სამყაროს უფრო ახლოს აერთიანებდა!“</strong>
+        </p>
+      </div>
+    </section>
+
+    <!-- Stage / Lab Screen -->
+    <section id="screen-stage" class="screen screen-stage hidden">
+      <div id="stage-container" class="stage-container"></div>
+
+      <nav class="stage-nav-bar" aria-label="ეტაპებს შორის გადასვლა">
+        <button id="btn-prev-stage" class="btn-nav btn-prev">
+          ⬅️ წინა
+        </button>
+        <div id="stage-dots" class="stage-dots"></div>
+        <button id="btn-next-stage" class="btn-nav btn-next">
+          შემდეგი ➡️
+        </button>
+      </nav>
+    </section>
+
+    <!-- Summary Games Hub & Arena -->
+    <section id="screen-games" class="screen screen-games hidden">
+      <div id="games-container" class="games-container"></div>
+
+      <nav class="stage-nav-bar" aria-label="თამაშების ნავიგაცია">
+        <button id="btn-games-prev" class="btn-nav btn-prev">
+          ⬅️ უკან ეტაპებზე
+        </button>
+        <button id="btn-games-map" class="btn-nav btn-secondary">
+          🗺️ დროის რუკა
+        </button>
+        <button id="btn-to-certificate" class="btn-nav btn-success">
+          🏆 ფინალური სერტიფიკატი ➡️
+        </button>
+      </nav>
+    </section>
+
+    <!-- Final Certificate Screen -->
+    <section id="screen-final" class="screen screen-final hidden">
+      <div class="final-celebration-card">
+        <div class="final-trophy-wrap" id="final-trophy-wrap"></div>
+        <h1 class="final-title">გილოცავ! შენ გაიარე კომუნიკაციის ისტორიის გზა!</h1>
+        <p class="final-text">
+          შენ გაიგე, როგორ გადასცემდნენ ადამიანები ერთმანეთს შეტყობინებებს მტრედებით, წერილებითა და ტელეგრაფით, როგორ შეძლეს ტელეფონით საუბარი და როგორ მივიდნენ კომპიუტერებისა და ინტერნეტის გამოგონებამდე.
+        </p>
+        <p class="final-quote">
+          გახსოვდეს: ყოველი დიდი აღმოჩენა პატარა იდეით იწყება!
+        </p>
+
+        <div class="certificate-card" id="certificate-card">
+          <div class="cert-border-inner">
+            <div class="cert-ribbon">🏆 ციფრული სერტიფიკატი</div>
+            <h2 class="cert-title">„კომუნიკაციის ისტორიის მკვლევარი“</h2>
+            <p class="cert-subtitle">ენიჭება ახალგაზრდა მკვლევარს</p>
+            <div class="cert-name-row">
+              <span id="cert-student-name" class="cert-student-name">მკვლევარი</span>
+              <button id="btn-edit-cert-name" class="btn-inline-edit" title="შეცვალე სახელი">✏️</button>
+            </div>
+            <div class="cert-stats-grid">
+              <div class="cert-stat">
+                <span class="cert-stat-label">დაგროვებული ქულები</span>
+                <strong id="cert-score">0</strong>
+              </div>
+              <div class="cert-stat">
+                <span class="cert-stat-label">ვარსკვლავები</span>
+                <strong id="cert-stars">0 ⭐</strong>
+              </div>
+              <div class="cert-stat">
+                <span class="cert-stat-label">დასრულების თარიღი</span>
+                <strong id="cert-date">—</strong>
+              </div>
+            </div>
+            <p class="cert-motto">
+              „ადამიანებს ყოველთვის სურდათ ერთმანეთთან დაკავშირება. ყოველი ახალი გამოგონება კი სამყაროს უფრო ახლოს აერთიანებდა!“
+            </p>
+          </div>
+        </div>
+
+        <div class="final-actions">
+          <button id="btn-download-cert" class="btn-primary btn-lg">
+            🖼️ სერტიფიკატის ჩამოტვირთვა
+          </button>
+          <button id="btn-replay-confetti" class="btn-secondary btn-lg">
+            🎉 კონფეტი!
+          </button>
+          <button id="btn-back-to-map" class="btn-nav">
+            🗺️ დროის რუკა
+          </button>
+          <button id="btn-reset-progress" class="btn-ghost">
+            🔄 თავიდან დაწყება
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Time Map Modal -->
+  <div id="map-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="map-modal-title">
+    <div class="modal-backdrop" id="map-backdrop"></div>
+    <div class="modal-content">
+      <div class="modal-header">
+        <div>
+          <h2 id="map-modal-title">🗺️ დროის რუკა</h2>
+          <p class="modal-subtitle">აირჩიე ნებისმიერი ეტაპი ან თამაში მოგზაურობისთვის</p>
+        </div>
+        <button id="btn-close-map" class="btn-close-modal" aria-label="დახურვა">✕</button>
+      </div>
+      <div id="map-nodes-grid" class="map-nodes-grid"></div>
+    </div>
+  </div>
+
+  <!-- Scripts in deterministic order (works over both file:// and HTTP) -->
+  <script src="audio.js"></script>
+  <script src="illustrations.js"></script>
+  <script src="stages.js"></script>
+  <script src="games.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
